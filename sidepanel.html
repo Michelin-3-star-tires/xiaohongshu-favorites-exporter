@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+      background: #f5f5f5;
+      color: #333;
+      font-size: 14px;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #ff2442, #ff6b6b);
+      color: #fff;
+      padding: 14px 12px;
+      flex-shrink: 0;
+      border-bottom: 2px solid #e01030;
+    }
+    .header h1 { font-size: 17px; font-weight: 700; letter-spacing: .5px; }
+    .header .sub { font-size: 12px; opacity: .9; margin-top: 3px; word-break: break-all; }
+
+    .actions {
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+      background: #fff;
+      border-bottom: 1px solid #e8e8e8;
+    }
+    .btn {
+      width: 100%; padding: 9px; border: none; border-radius: 6px;
+      font-size: 13px; font-weight: 600; cursor: pointer; text-align: center; transition: all .15s;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #ff2442, #ff4757);
+      color: #fff;
+      box-shadow: 0 1px 3px rgba(255,36,66,.3);
+    }
+    .btn-primary:hover { background: #e51e38; transform: translateY(-1px); box-shadow: 0 3px 8px rgba(255,36,66,.4); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-stop {
+      background: #fff5f5; color: #ff2442; border: 1px solid #ffcdd2;
+    }
+    .btn-stop:hover { background: #ffe0e0; }
+    .btn:disabled { opacity: .35; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
+
+    .setting-row {
+      display: flex; align-items: center; gap: 6px; padding: 8px 12px;
+      font-size: 13px; color: #888; flex-shrink: 0; background: #fff; border-bottom: 1px solid #e8e8e8;
+    }
+    .setting-row input {
+      width: 60px; padding: 4px 6px; border: 1px solid #ddd; border-radius: 4px;
+      font-size: 13px; text-align: center; color: #333; transition: border-color .15s;
+    }
+    .setting-row input:focus { outline: none; border-color: #ff2442; box-shadow: 0 0 0 2px rgba(255,36,66,.1); }
+
+    .progress-wrap { padding: 0 12px 6px; flex-shrink: 0; display: none; background: #fff; }
+    .progress-bar { height: 4px; background: #f0f0f0; border-radius: 2px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #ff2442, #ff6b6b); width: 0; transition: width .3s; }
+
+    .status { padding: 4px 12px 6px; font-size: 12px; color: #999; flex-shrink: 0; word-break: break-all; background: #fff; }
+    .status.success { color: #00c853; font-weight: 600; }
+    .status.error { color: #ff2442; font-weight: 600; }
+
+    .log-area {
+      flex: 1; overflow-y: auto; padding: 6px 8px; background: #fafafa;
+    }
+    .log-entry {
+      padding: 5px 8px; margin: 2px 0; font-size: 11px; border-radius: 4px;
+      background: #fff; border: 1px solid #f0f0f0;
+      font-family: "SF Mono", "Menlo", "Consolas", monospace; word-break: break-all; line-height: 1.5;
+    }
+    .log-entry.info { border-left: 3px solid #2196f3; }
+    .log-entry.success { border-left: 3px solid #4caf50; background: #f6ffed; }
+    .log-entry.warn { border-left: 3px solid #ff9800; background: #fffde7; }
+    .log-entry.error { border-left: 3px solid #f44336; background: #fff5f5; }
+    .log-entry .time { color: #bbb; margin-right: 6px; font-size: 10px; }
+
+    .empty-hint { text-align: center; color: #ccc; padding: 24px 0; font-size: 13px; }
+
+    /* 使用说明 */
+    .help {
+      background: #fff; border-bottom: 1px solid #e8e8e8; flex-shrink: 0;
+    }
+    .help summary {
+      padding: 10px 12px; font-size: 13px; font-weight: 600; color: #888;
+      cursor: pointer; user-select: none; outline: none;
+    }
+    .help summary:hover { color: #ff2442; }
+    .help-body { padding: 0 12px 12px; font-size: 12px; color: #666; line-height: 1.7; }
+    .help-body h4 { font-size: 13px; color: #333; margin: 10px 0 4px; }
+    .help-body h4:first-child { margin-top: 0; }
+    .help-body ol { padding-left: 16px; margin: 2px 0 6px; }
+    .help-body ol li { margin-bottom: 3px; }
+    .help-body table {
+      width: 100%; border-collapse: collapse; margin: 4px 0; font-size: 11px;
+    }
+    .help-body th, .help-body td {
+      border: 1px solid #eee; padding: 4px 6px; text-align: left;
+    }
+    .help-body th { background: #fafafa; font-weight: 600; color: #555; white-space: nowrap; }
+    .help-body td { word-break: break-all; }
+    .help-body .note { color: #999; font-size: 11px; margin-top: 8px; }
+    .help-body .note::before { content: "💡 "; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>📕 小红书收藏夹导出</h1>
+    <div class="sub" id="header-sub">点击按钮自动打开</div>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-primary" id="btn-export" disabled>📋 导出收藏列表</button>
+    <button class="btn btn-stop" id="btn-stop" disabled>⏹ 停止</button>
+  </div>
+
+  <div class="setting-row">
+    <span>最多采集</span>
+    <input type="number" id="max-count" value="200" min="1" max="9999" step="10">
+    <span>条后停止</span>
+  </div>
+
+  <details class="help">
+    <summary>📖 使用说明</summary>
+    <div class="help-body">
+      <h4>前置条件</h4>
+      <ol>
+        <li><b>先在浏览器中登录小红书</b>（<i>www.xiaohongshu.com</i>），保持登录状态</li>
+        <li>登录后本扩展会自动检测你的账号，无需额外配置</li>
+      </ol>
+
+      <h4>使用步骤</h4>
+      <ol>
+        <li>设置"最多采集"条数（默认 200）</li>
+        <li>点击<b>「📋 导出收藏列表」</b></li>
+        <li>扩展会自动打开你的收藏页并开始采集</li>
+        <li>采集完成后，CSV 文件自动下载到本地</li>
+      </ol>
+
+      <h4>输出格式</h4>
+      <p style="margin:2px 0 4px">导出为 <b>.csv 文件</b>（UTF-8 编码，Excel / WPS / Numbers 直接打开即可）</p>
+      <table>
+        <tr><th>字段</th><th>说明</th></tr>
+        <tr><td>序号</td><td>按收藏顺序排列的编号</td></tr>
+        <tr><td>笔记ID</td><td>小红书的笔记唯一标识符</td></tr>
+        <tr><td>标题</td><td>笔记的显示标题</td></tr>
+        <tr><td>类型</td><td>normal（图文笔记）/ video（视频笔记）</td></tr>
+        <tr><td>博主昵称</td><td>笔记作者的昵称</td></tr>
+        <tr><td>点赞数</td><td>笔记当前获得的点赞数量</td></tr>
+        <tr><td>笔记链接</td><td>可直接复制到浏览器打开的笔记URL</td></tr>
+      </table>
+
+      <h4>注意事项</h4>
+      <ul style="padding-left:14px;margin:2px 0">
+        <li>采集过程中请保持收藏页打开，不要切换标签页</li>
+        <li>采集速度受网络和收藏数量影响，耐心等待</li>
+        <li>如需中途停止，点击"⏹ 停止"按钮，已采集的数据会正常保存</li>
+        <li>采集上限设为 0 表示不限制，可导出所有收藏</li>
+      </ul>
+
+      <p class="note">CSV 文件保存在浏览器的默认下载目录中</p>
+    </div>
+  </details>
+
+  <div class="progress-wrap" id="progress-wrap">
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+  </div>
+
+  <div class="status" id="status"></div>
+
+  <div class="log-area" id="log-area">
+    <div class="empty-hint">👆 首次使用请看上方的使用说明</div>
+  </div>
+
+  <script src="sidepanel.js"></script>
+</body>
+</html>

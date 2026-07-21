@@ -1,0 +1,12 @@
+# macOS
+.DS_Store
+._*
+
+# IDE
+.vscode/
+.idea/
+
+# 用户导出的数据文件
+*.csv
+*.json
+!package.json
