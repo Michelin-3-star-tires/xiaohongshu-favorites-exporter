@@ -18,11 +18,19 @@
 
 ## 📦 安装
 
-1. 下载本仓库代码到本地
-2. 打开 Chrome 浏览器，地址栏输入 `chrome://extensions/`
-3. 右上角开启「**开发者模式**」
-4. 点击「**加载已解压的扩展程序**」
-5. 选择本仓库目录，确认加载
+**方式一：下载 zip（推荐）**
+
+1. 从 [Releases](https://github.com/Michelin-3-star-tires/xiaohongshu-favorites-exporter/releases) 下载最新 `xhs-favorites-exporter-v*.zip`
+2. 解压到本地文件夹
+3. 打开 Chrome，地址栏输入 `chrome://extensions/`
+4. 右上角开启「**开发者模式**」
+5. 点击「**加载已解压的扩展程序**」，选择解压后的文件夹
+
+**方式二：克隆仓库**
+
+1. `git clone https://github.com/Michelin-3-star-tires/xiaohongshu-favorites-exporter.git`
+2. Chrome 打开 `chrome://extensions/`，开启「开发者模式」
+3. 点击「加载已解压的扩展程序」，选择克隆的目录
 
 > 加载后，扩展图标会出现在浏览器右上角工具栏，点击即可打开侧边栏面板。
 
